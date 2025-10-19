@@ -88,17 +88,18 @@ EXCLUDED_DIRS = {
 
 
 def is_dangerous_path(path: Path) -> bool:
-    """
-    Check if a path is in the dangerous paths list.
-
-    Args:
-        path: Path to check
-
-    Returns:
-        True if the path is dangerous and should not be accessed
-    """
+    """Check if path is under any dangerous directory"""
     try:
         resolved = path.resolve()
-        return str(resolved) in DANGEROUS_PATHS or resolved.parent == resolved
+
+        for danger in DANGEROUS_PATHS:
+            danger_path = Path(danger).resolve()
+            try:
+                resolved.relative_to(danger_path) # Under dangerous path → block
+                return True
+            except ValueError:
+                continue
+
+        return False
     except Exception:
-        return True  # If we can't resolve, consider it dangerous
+        return True
